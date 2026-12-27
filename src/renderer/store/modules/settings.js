@@ -239,6 +239,7 @@ const state = {
   onlyShowLatestFromChannelNumber: 1,
   openDeepLinksInNewWindow: false,
   playNextVideo: false,
+  preventAutoTranslate: false,
   proxyHostname: '127.0.0.1',
   proxyPort: '9050',
   proxyUsername: '',

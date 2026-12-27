@@ -189,6 +189,9 @@ export default defineComponent({
     }
   },
   computed: {
+    preventAutoTranslate: function () {
+      return this.$store.getters.getPreventAutoTranslate
+    },
     historyEntry: function () {
       return this.$store.getters.getHistoryCacheById[this.videoId]
     },
@@ -563,7 +566,7 @@ export default defineComponent({
         }
 
         // extract localised title first and fall back to the not localised one
-        this.videoTitle = result.primary_info?.title.text?.trim() ?? result.basic_info.title?.trim()
+        this.videoTitle = (this.preventAutoTranslate ? result.basic_info.title?.trim() : result.primary_info?.title.text?.trim()) ?? result.basic_info.title?.trim()
         this.videoViewCount = result.basic_info.view_count ?? (result.primary_info.view_count ? extractNumberFromString(result.primary_info.view_count.text) : null)
         this.license = result.secondary_info?.metadata?.rows?.find(element => element.title?.text === 'License')?.contents[0]?.text
 
@@ -592,7 +595,9 @@ export default defineComponent({
           this.videoPublished = Date.parse(result.primary_info.published)
         }
 
-        if (result.secondary_info?.description.runs) {
+        if (this.preventAutoTranslate && result.basic_info.short_description) {
+          this.videoDescription = result.basic_info.short_description
+        } else if (result.secondary_info?.description.runs) {
           try {
             this.videoDescription = parseLocalTextRuns(result.secondary_info.description.runs, undefined, { looseChannelNameDetection: true })
           } catch (error) {
@@ -828,6 +833,16 @@ export default defineComponent({
           if (result.streaming_data) {
             this.streamingDataExpiryDate = result.streaming_data.expires
 
+            if (this.preventAutoTranslate) {
+              // remove auto-translated (dubbed) audio tracks so that the player uses the original audio,
+              // but only if the video has an original audio track to fall back to
+              const hasOriginalAudio = result.streaming_data.adaptive_formats.some(format => format.has_audio && !format.is_auto_dubbed)
+
+              if (hasOriginalAudio) {
+                result.streaming_data.adaptive_formats = result.streaming_data.adaptive_formats.filter(format => !format.is_auto_dubbed)
+              }
+            }
+
             if (result.streaming_data.formats.length > 0) {
               this.legacyFormats = result.streaming_data.formats.map(mapLocalLegacyFormat)
             }
@@ -864,7 +879,7 @@ export default defineComponent({
                     break
                 }
 
-                if (!captionTracks.some(captionTrack => languagesSet.has(captionTrack.language))) {
+                if (!this.preventAutoTranslate && !captionTracks.some(captionTrack => languagesSet.has(captionTrack.language))) {
                   const translatedCaptionTrack = this.getTranslatedLocaleCaption(result.captions, languagesSet)
 
                   if (translatedCaptionTrack) {

@@ -25,6 +25,13 @@
           :tooltip="t('Settings.General Settings.Auto Load Next Page.Tooltip')"
           @change="updateGeneralAutoLoadMorePaginatedItemsEnabled"
         />
+        <FtToggleSwitch
+          :label="t('Settings.General Settings.Prevent Auto-Translation.Label')"
+          :default-value="preventAutoTranslate"
+          :compact="true"
+          :tooltip="t('Settings.General Settings.Prevent Auto-Translation.Tooltip')"
+          @change="updatePreventAutoTranslate"
+        />
       </div>
       <div class="switchColumn">
         <FtToggleSwitch
@@ -233,6 +240,16 @@ const generalAutoLoadMorePaginatedItemsEnabled = computed(() => {
  */
 function updateGeneralAutoLoadMorePaginatedItemsEnabled(value) {
   store.dispatch('updateGeneralAutoLoadMorePaginatedItemsEnabled', value)
+}
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const preventAutoTranslate = computed(() => store.getters.getPreventAutoTranslate)
+
+/**
+ * @param {boolean} value
+ */
+function updatePreventAutoTranslate(value) {
+  store.dispatch('updatePreventAutoTranslate', value)
 }
 
 /** @type {import('vue').ComputedRef<boolean>} */

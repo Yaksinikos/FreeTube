@@ -290,6 +290,9 @@ Settings:
     Auto Load Next Page:
       Label: Auto Load Next Page
       Tooltip: Load additional pages and comments automatically.
+    Prevent Auto-Translation:
+      Label: Prevent Auto-Translation
+      Tooltip: Prefer the original video title, description, audio track and captions over automatically translated ones.
     Default Landing Page: Default Landing Page
     Locale Preference: Locale Preference
     System Default: System Default
